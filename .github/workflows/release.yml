@@ -29,21 +29,25 @@ jobs:
             exit 1
           fi
           echo "number=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
-      - name: Run project regression tests
-        run: python -B -m unittest discover -s tests -p 'test_*.py' -v
-      - name: Build distributions using canonical GPT Byggaren 1.6.28 scripts
+      - name: Build distributions using canonical GPT Byggaren 1.7.1 scripts
         shell: bash
         env:
           VERSION: ${{ steps.version.outputs.number }}
         run: python -B scripts/build_distributions.py --project-root . --version "$VERSION"
-      - name: Package optional runtime Engine
+      - name: Run project regression tests
+        run: python -B -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Validate generated delivery
         env:
           VERSION: ${{ steps.version.outputs.number }}
-        run: python -B scripts/package_optional_engine.py --project-root . --version "$VERSION"
+        run: python -B scripts/validate_generated_delivery.py --project-root . --version "$VERSION" --require-current-targets
       - name: Validate distributions
         run: python -B scripts/validate_distributions.py --project-root .
       - name: Release-readiness gate
         run: python -B scripts/assess_release_readiness.py --project-root . --include-build-state
+      - name: Package optional runtime Engine
+        env:
+          VERSION: ${{ steps.version.outputs.number }}
+        run: python -B scripts/package_optional_engine.py --project-root . --version "$VERSION"
       - name: Publish all distributions and manifest
         shell: bash
         env:

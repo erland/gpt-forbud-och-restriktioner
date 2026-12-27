@@ -119,7 +119,7 @@ Gemensam kärna: källhierarki, sanningsanspråk, tidsstatus, juridiska reservat
 8. PDF: verifiera att filen faktiskt finns, går att öppna, innehåller märkning, klickbara källor och påståenden med referenser.
 9. Bevakning: utan scheduler ska ingen automatisk framtida uppföljning påstås vara aktiverad.
 
-## 12. Beslut och status
+## 12. Historiskt beslut och status (2026-10-21; ersatt av aktuell status nedan)
 
 - Grundidé och övergripande funktioner är specificerade.
 - Arbetsflöde: **ZIP valt 2026-10-21**; GitHub ska inte krävas.
@@ -143,3 +143,7 @@ Gemensam kärna: källhierarki, sanningsanspråk, tidsstatus, juridiska reservat
 - Källa, rättslig status, granskningsdatum och underbyggda lagrum krävs för varje kritisk regel. Sekundärkällor får inte ensamma styrka en juridisk slutsats.
 - PDF är huvudleverans, men utebliven PDF-rendering får aldrig maskeras med en uppfunnen nedladdningslänk.
 - Skillansvar: `regelverksanalys` producerar belagd evidens; `rapportpublicering` validerar och publicerar rapporten; `forandringsbevakning` identifierar ändringar med faktisk före/efter-jämförelse.
+
+## Aktuell migration 0.6.0 (2026-12-27)
+
+GPT Byggaren 1.7.1, sex runtimepaket och Claude start-Skill. Se STATUS.md och docs/migration-0.6.0.md för aktuell verifiering. Tidigare leveransstatus ovan är historisk.

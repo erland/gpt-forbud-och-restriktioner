@@ -4,10 +4,19 @@
   "command": "python -B -m unittest discover -s tests -p test_*.py -v",
   "test_modules": [
     "test_acceptance_contract.py",
-    "test_eudr_regression.py",
-    "test_change_monitoring.py",
+    "test_acceptance_scoring.py",
     "test_change_history_eudr.py",
-    "test_domain_acceptance.py"
+    "test_change_monitoring.py",
+    "test_chat_bundle.py",
+    "test_claude_plugin.py",
+    "test_domain_acceptance.py",
+    "test_domain_profiles.py",
+    "test_dynamic_source_discovery.py",
+    "test_eudr_regression.py",
+    "test_optional_engine.py",
+    "test_plugin_version_metadata.py",
+    "test_runtime_docs.py",
+    "test_universal_legal_gate.py"
   ],
   "coverage_kind": "static_contract_and_fixture_regression",
   "excluded": [
