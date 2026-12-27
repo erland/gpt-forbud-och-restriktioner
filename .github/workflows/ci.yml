@@ -19,26 +19,18 @@ jobs:
           python-version: '3.12'
       - name: Install validation dependencies
         run: python -m pip install 'pyyaml>=6,<7' 'jsonschema>=4,<5' 'pytest>=8,<9'
+      - name: Build and validate all six distributions with canonical engine scripts
+        run: python -B scripts/build_distributions.py --project-root . --version 0.0.0-ci
       - name: Run project regression tests
         run: python -B -m unittest discover -s tests -p 'test_*.py' -v
-      - name: Build and validate all five distributions with canonical engine scripts
-        run: python -B scripts/build_distributions.py --project-root . --version 0.0.0-ci
-      - name: Check generated OpenCode documentation
-        run: python -B -m unittest discover -s tests -p 'test_runtime_docs.py' -v
-      - name: Verify generated Chat ZIP excludes offline engine
-        run: python -B -m unittest discover -s tests -p 'test_chat_bundle.py' -v
-      - name: Verify generated Plugin Skill version metadata
-        run: python -B -m unittest discover -s tests -p 'test_plugin_version_metadata.py' -v
-      - name: Verify LEG-002 Plugin profile resources
-        run: python -B -m unittest discover -s tests -p 'test_domain_profiles.py' -v
-      - name: Build optional Engine and verify package
-        run: |
-          python -B scripts/package_optional_engine.py --project-root . --version 0.0.0-ci
-          python -B -m unittest discover -s tests -p 'test_optional_engine.py' -v
+      - name: Validate generated delivery
+        run: python -B scripts/validate_generated_delivery.py --project-root . --version 0.0.0-ci --require-current-targets
       - name: Validate distributions
         run: python -B scripts/validate_distributions.py --project-root .
       - name: Release-readiness report
         run: python -B scripts/assess_release_readiness.py --project-root . --include-build-state
+      - name: Build optional runtime Engine
+        run: python -B scripts/package_optional_engine.py --project-root . --version 0.0.0-ci
       - name: Upload validation outputs
         uses: actions/upload-artifact@v4
         with:

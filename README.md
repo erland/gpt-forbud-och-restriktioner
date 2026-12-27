@@ -1,27 +1,32 @@
 # Förbud och Restriktioner
 
-GPT för rättslig analys av import och export inom EU med officiella källor, versionskedja och AI-märkt PDF.
+GPT för spårbar rättslig analys av import och export inom EU med officiella källor, versionskedja och AI-märkt PDF.
 
-Utvecklingsspår: **ZIP**. GitHub är inte ett krav.
+**Utvecklingsspår: ZIP.** GitHub är frivilligt.
 
-Distributionerna byggs från den versionerade GPT Byggaren Engine 1.6.28.
+## Distribution 0.6.0
 
-## Förändringsbevakning (v0.4.0)
-Vid användning jämförs officiella källor med importerad eller tidigare sparad baslinje; utan baslinje görs initial inventering. Schemalagd bevakning kräver extern faktiskt ansluten schemaläggare och ingår inte som aktiv tjänst.
+Byggs med originalskript från GPT Byggaren 1.7.1. Sex jämbördiga mål: ChatGPT Chat, OpenAI Plugin, Claude Project, Claude Skills, Claude Plugin och OpenCode. Claude Plugin har kommandot `/forbud-och-restriktioner:start` för val av rätt Skill. Namn och ZIP-filer saknar gpt-prefix.
 
-## GitHub Actions (frivilligt i ZIP-spåret)
+Den projektspecifika valfria Engine distribueras separat och behövs endast för deterministiska hjälpkontroller, inte vanlig analys. Den har eget integritetsmanifest. Chat ZIP innehåller inte GPT Byggarens offline-motor.
 
-`.github/workflows/ci.yml` kör tester, kanonisk distributionsbyggare, validering och release-readiness vid PR/push mot `main` eller manuellt. `.github/workflows/release.yml` bygger alla fem runtimepaket och projekt-ZIP när en GitHub Release publiceras, använder versionsnumret från `vX.Y.Z` och laddar upp ZIP, SHA256SUMS och leveransmanifest till releasen. Det kräver att GitHub Actions har skrivbehörighet för release-uppladdning (`contents: write`).
+## Bygg och verifiera
 
-Workflows använder de incheckade, oförändrade byggskripten från GPT Byggaren Engine 1.6.28; de hämtar inte en rörlig `latest`-motor. Om motorn ska uppgraderas bör originalskripten uppdateras tillsammans med projektet och kontrolleras i PR. Lokal ZIP-byggning kräver inte GitHub.
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python -m pip install 'pyyaml>=6,<7' 'jsonschema>=4,<5' 'pytest>=8,<9'
+python -B scripts/build_distributions.py --project-root . --version 0.6.0
+python -B -m unittest discover -s tests -p 'test_*.py' -v
+python -B scripts/validate_generated_delivery.py --project-root . --version 0.6.0 --require-current-targets
+python -B scripts/validate_distributions.py --project-root .
+python -B scripts/assess_release_readiness.py --project-root . --include-build-state
+python -B scripts/package_optional_engine.py --project-root . --version 0.6.0
+```
 
-## Runtimekorrigering efter v0.5.3
-OpenCode-paketets README är projektspecifik och kontrolleras även i genererat ZIP-arkiv i CI. Chat ZIP innehåller fortfarande kanonisk offline-byggmotor på grund av ett ovillkorligt anrop i GPT Byggaren Engine 1.6.26; detta kan inte styras bort enbart i projektprofilen. Se [runtimegranskningen](docs/runtime-distribution-audit.md). Ingen lokal ersättningsbyggare har införts.
+GitHub Actions kör motsvarande kontroller; en publicerad release använder taggen som paketversion. Den valfria domänmotorn paketeras separat utanför det kanoniska leveransmanifestet.
 
-## GPT Byggaren Engine 1.6.28
+## Förändringsbevakning
 
-Projektets kanoniska Chat-byggare är uppdaterad till Engine 1.6.28. `runtime.chat_zip.bundle_distribution_engine: false` gör att vanlig Chat ZIP inte längre får med offline-byggmotorn. GPT Byggarens egna projekt kan fortfarande välja `true`. Bygg och validera distributionerna i GitHub Actions; genererade ZIP-filer ska inte checkas in.
+Jämför officiella källor mot en daterad baslinje vid begäran. Schemalagd bevakning kräver en faktiskt ansluten schemaläggare och är inte automatiskt aktiv.
 
-## Plugin-version i installerade Skills
-
-Från Engine 1.6.28 innehåller varje genererad Plugin-Skill `metadata.plugin_id` och `metadata.plugin_version`, härledda från samma releaseversionsargument som `plugin.json`. Vid release används GitHub Release-taggen. Installerat versionsnummer bör läsas från samtliga tre Skills och jämföras; själva installationens plattformsmetadata är inte direkt verifierat genom Skill-filen.
+Se [projektstatus](STATUS.md), [migrationschecklista](docs/migration-0.6.0.md) och [historisk runtimegranskning](docs/runtime-distribution-audit.md).
